@@ -3,2399 +3,754 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>eBay Live — Seller Experience Prototype</title>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<title>eBay Live — Seller Nudge Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
 :root {
-  --blue: #0064D2;
-  --blue-light: #E8F1FB;
-  --blue-mid: #4A9AE8;
-  --red: #E53238;
-  --yellow: #F5AF02;
-  --green: #4CAF50;
-  --green-bright: #86B817;
-  --surface: #F7F8FA;
-  --surface2: #EDEEF2;
-  --white: #ffffff;
-  --text: #111318;
-  --text-2: #525869;
-  --text-3: #8A90A0;
-  --border: #E2E4EB;
-  --border-strong: #C8CADE;
-  --shadow-sm: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
-  --shadow-md: 0 4px 12px rgba(0,0,0,0.08), 0 2px 6px rgba(0,0,0,0.04);
-  --shadow-lg: 0 12px 40px rgba(0,0,0,0.12), 0 4px 12px rgba(0,0,0,0.06);
-  --shadow-xl: 0 24px 64px rgba(0,0,0,0.16), 0 8px 24px rgba(0,0,0,0.08);
-  --radius: 12px;
-  --radius-sm: 8px;
-  --radius-xs: 6px;
+  --blue:    #3665F3;
+  --blue-l:  #EBF0FE;
+  --red:     #E53238;
+  --yellow:  #F5AF02;
+  --green:   #70BF00;
+  --green-d: #3A8200;
+  --white:   #FFFFFF;
+  --g50:     #F7F7F7;
+  --g100:    #EBEBEB;
+  --g200:    #D6D6D6;
+  --g400:    #A0A0A0;
+  --g600:    #6B6B6B;
+  --bg:      #EDEDED;
+  --text:    #191919;
+  --muted:   #6B6B6B;
+  --border:  #E0E0E0;
+  --font:    'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --r-sm: 4px; --r-md: 8px; --r-pill: 100px;
+  --shadow-modal: 0 20px 60px rgba(0,0,0,.22), 0 4px 16px rgba(0,0,0,.12);
 }
 
-* { margin: 0; padding: 0; box-sizing: border-box; }
-
-body {
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  background: #0E1117;
-  color: var(--text);
-  min-height: 100vh;
-  overflow-x: hidden;
+html, body {
+  height: 100%; overflow: hidden;
+  font-family: var(--font); font-size: 13px; line-height: 1.5;
+  background: var(--bg); color: var(--text);
+  -webkit-font-smoothing: antialiased;
 }
+.shell { height: 100vh; display: flex; flex-direction: column; }
 
-/* ── SHELL ── */
-.shell {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
+/* ═══════════════════════════
+   TOP BAR
+═══════════════════════════ */
+.topbar {
+  flex-shrink: 0; height: 44px;
+  background: var(--white); border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; padding: 0 20px; gap: 14px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.07); z-index: 100;
 }
-
-/* ── TOP META BAR ── */
-.meta-bar {
-  background: #1A1D27;
-  border-bottom: 1px solid rgba(255,255,255,0.06);
-  padding: 10px 24px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-shrink: 0;
+.ebay-mark {
+  font-size: 20px; font-weight: 800; letter-spacing: -.4px; line-height: 1; flex-shrink: 0;
+  background: linear-gradient(90deg, #3665F3 25%, #E53238 25% 50%, #F5AF02 50% 75%, #70BF00 75%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
 }
+.t-sep { width: 1px; height: 16px; background: var(--border); flex-shrink: 0; }
+.t-lbl { font-size: 12px; font-weight: 500; color: var(--muted); flex-shrink: 0; }
 
-.meta-label {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 10px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: rgba(255,255,255,0.35);
+/* Step track */
+.step-track { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.step-item  { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.step-bubble {
+  width: 24px; height: 24px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700; flex-shrink: 0;
+  background: var(--white); border: 1.5px solid var(--g200); color: var(--g400);
+  transition: background .2s, border-color .2s, color .2s;
 }
-
-.flow-stepper {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+.step-lbl {
+  font-size: 11px; font-weight: 500; color: var(--g400); white-space: nowrap;
+  transition: color .2s;
 }
+.step-conn { width: 24px; height: 1px; background: var(--g200); flex-shrink: 0; }
+.step-item.active .step-bubble { background: var(--blue); border-color: var(--blue); color: var(--white); }
+.step-item.active .step-lbl    { color: var(--blue); font-weight: 600; }
+.step-item.done   .step-bubble { background: var(--g50); border-color: var(--g200); color: var(--g600); }
+.step-item.done   .step-lbl    { color: var(--g600); }
 
-.flow-step {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 10px;
-  letter-spacing: 0.06em;
-  padding: 4px 12px;
-  border-radius: 20px;
+.pause-badge {
+  flex-shrink: 0; font-size: 11px; font-weight: 500; color: var(--g600);
+  background: var(--g50); border: 1px solid var(--g200);
+  border-radius: var(--r-pill); padding: 4px 12px;
+  opacity: 0; pointer-events: none; transition: opacity .2s; white-space: nowrap;
+}
+.pause-badge.show { opacity: 1; }
+.replay-btn {
+  flex-shrink: 0; font-family: var(--font); font-size: 11px; font-weight: 500;
+  color: var(--g600); background: var(--white); border: 1px solid var(--g200);
+  border-radius: var(--r-pill); padding: 4px 14px; cursor: pointer; transition: all .15s;
+}
+.replay-btn:hover { border-color: var(--blue); color: var(--blue); }
+
+/* ═══════════════════════════
+   STAGE
+═══════════════════════════ */
+.stage {
+  flex: 1; position: relative; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px 32px 48px; /* bottom reserves caption space */
   cursor: pointer;
-  transition: all 0.2s;
-  color: rgba(255,255,255,0.3);
-  border: 1px solid rgba(255,255,255,0.08);
-  background: transparent;
 }
 
-.flow-step.active {
-  background: var(--blue);
-  color: white;
-  border-color: var(--blue);
-}
-
-.flow-step.done {
-  background: rgba(134,184,23,0.15);
-  color: #86B817;
-  border-color: rgba(134,184,23,0.3);
-}
-
-.flow-arrow {
-  color: rgba(255,255,255,0.15);
-  font-size: 12px;
-}
-
-/* ── SCREEN WRAPPER ── */
-.screen-wrap {
-  flex: 1;
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  padding: 32px 24px 48px;
-}
-
-/* Screen visibility */
-.screen { display: none; }
-.screen.active { display: block; }
-
-/* ══════════════════════════════════════════
-   SCREEN 1: CONTEXTUAL NUDGE
-   "Sell It Live" prompt on slow listing
-══════════════════════════════════════════ */
-#screen-nudge {
-  width: 100%;
-  max-width: 1100px;
-}
+/* ═══════════════════════════
+   BROWSER FRAME
+   Always visible, sits behind everything
+═══════════════════════════ */
+.browser-wrap { width: 100%; max-width: 820px; position: relative; z-index: 1; }
 
 .browser-chrome {
-  background: #2A2D38;
-  border-radius: 14px 14px 0 0;
-  padding: 12px 16px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  border-bottom: 1px solid rgba(255,255,255,0.06);
+  background: #E2E2E2; border-radius: 8px 8px 0 0;
+  padding: 8px 12px; display: flex; align-items: center; gap: 8px;
+  border-bottom: 1px solid #C8C8C8;
 }
-
-.browser-dots {
-  display: flex;
-  gap: 6px;
-}
-
-.browser-dots span {
-  width: 10px; height: 10px;
-  border-radius: 50%;
-}
-
-.browser-dots span:nth-child(1) { background: #FF5F57; }
-.browser-dots span:nth-child(2) { background: #FEBC2E; }
-.browser-dots span:nth-child(3) { background: #28C840; }
-
-.browser-url {
-  flex: 1;
-  background: rgba(255,255,255,0.06);
-  border-radius: 6px;
-  padding: 5px 12px;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 11px;
-  color: rgba(255,255,255,0.35);
+.bdots { display: flex; gap: 5px; }
+.bdots i { width: 10px; height: 10px; border-radius: 50%; display: block; font-style: normal; }
+.bdots i:nth-child(1){background:#FF5F57;} .bdots i:nth-child(2){background:#FEBC2E;} .bdots i:nth-child(3){background:#28C840;}
+.b-url {
+  flex: 1; background: var(--white); border: 1px solid #CDCDCD;
+  border-radius: 4px; padding: 3px 10px; font-size: 10px; color: #999;
 }
 
 .browser-body {
-  background: var(--surface);
-  border-radius: 0 0 14px 14px;
-  overflow: hidden;
-  box-shadow: var(--shadow-xl);
+  background: var(--white); border: 1px solid var(--border); border-top: none;
+  border-radius: 0 0 8px 8px; overflow: hidden;
+  box-shadow: 0 8px 32px rgba(0,0,0,.12);
 }
 
-/* eBay nav mockup */
+/* eBay nav inside browser */
 .ebay-nav {
-  background: white;
-  padding: 10px 24px;
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; padding: 0 16px;
+  border-bottom: 1px solid var(--border); background: var(--white);
 }
-
-.ebay-logo {
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 22px;
-  font-weight: 800;
-  background: linear-gradient(90deg, var(--blue) 25%, var(--red) 25% 50%, var(--yellow) 50% 75%, var(--green-bright) 75%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  letter-spacing: -0.5px;
+.ebay-nav-logo {
+  font-size: 20px; font-weight: 800; letter-spacing: -.4px; padding: 8px 12px 8px 0; flex-shrink: 0;
+  background: linear-gradient(90deg, #3665F3 25%, #E53238 25% 50%, #F5AF02 50% 75%, #70BF00 75%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
 }
+.nav-l { font-size: 12px; color: var(--g600); padding: 10px 10px; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.nav-l.on { color: var(--blue); border-bottom-color: var(--blue); font-weight: 600; }
 
-.ebay-nav-links {
-  display: flex;
-  gap: 16px;
-  flex: 1;
+/* Listing two-col */
+.listing-grid { display: grid; grid-template-columns: 160px 1fr; }
+
+.listing-img-col {
+  padding: 14px; border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 8px;
 }
-
-.ebay-nav-link {
-  font-size: 12px;
-  color: var(--text-2);
-  text-decoration: none;
-  padding: 4px 0;
+.main-img {
+  aspect-ratio: 1; background: var(--g50); border: 1px solid var(--border);
+  border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 44px;
 }
-
-.ebay-nav-link.active-link {
-  color: var(--blue);
-  border-bottom: 2px solid var(--blue);
-  font-weight: 600;
+.thumbs { display: flex; gap: 5px; }
+.thumb {
+  width: 34px; height: 34px; background: var(--g50); border: 1px solid var(--border);
+  border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 12px;
 }
+.thumb.sel { border: 2px solid var(--blue); }
 
-/* Listing page layout */
-.listing-page {
-  display: grid;
-  grid-template-columns: 1fr 360px;
-  gap: 0;
+.listing-detail-col { padding: 14px 18px; display: flex; flex-direction: column; }
+.l-cond  { font-size: 10px; font-weight: 600; color: var(--green); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; }
+.l-title { font-size: 14px; font-weight: 600; line-height: 1.35; color: var(--text); margin-bottom: 8px; }
+.l-price { font-size: 22px; font-weight: 700; color: var(--text); line-height: 1; }
+.l-sub   { font-size: 11px; color: var(--muted); margin-top: 2px; margin-bottom: 10px; }
+
+/* Stats row */
+.l-stats { display: flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; margin-bottom: 12px; }
+.l-stat  { flex: 1; padding: 8px; text-align: center; border-right: 1px solid var(--border); }
+.l-stat:last-child { border-right: none; }
+.ls-v    { font-size: 16px; font-weight: 700; color: var(--red); }
+.ls-v.ok { color: var(--text); }
+.ls-l    { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-top: 2px; }
+
+/* Nudge card inside browser */
+.nudge {
+  background: var(--blue); border-radius: 6px; padding: 13px 15px; margin-top: auto;
 }
-
-.listing-images {
-  padding: 24px;
-  background: white;
-  border-right: 1px solid var(--border);
+.n-ey {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 9px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  color: rgba(255,255,255,.62); margin-bottom: 4px;
 }
+.n-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--yellow); flex-shrink: 0; animation: blink 1.8s ease-in-out infinite; }
+@keyframes blink { 0%,100%{opacity:1;} 50%{opacity:.2;} }
+.n-h { font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 3px; line-height: 1.3; }
+.n-b { font-size: 11px; color: rgba(255,255,255,.72); margin-bottom: 10px; }
+.n-ms { display: flex; gap: 6px; margin-bottom: 10px; }
+.n-m  { flex: 1; background: rgba(255,255,255,.14); border-radius: 4px; padding: 5px 6px; text-align: center; }
+.n-mv { font-size: 14px; font-weight: 700; color: #fff; }
+.n-ml { font-size: 8px; color: rgba(255,255,255,.55); margin-top: 2px; }
+.n-cta { width: 100%; background: #fff; color: var(--blue); border: none; border-radius: 4px; padding: 9px; font-family: var(--font); font-size: 12px; font-weight: 700; cursor: pointer; }
 
-.img-main {
-  width: 100%;
-  aspect-ratio: 1;
-  background: linear-gradient(135deg, #f0f0f0, #e0e0e0);
-  border-radius: var(--radius-sm);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 64px;
-  margin-bottom: 12px;
-  position: relative;
-  overflow: hidden;
-}
-
-.img-main::after {
-  content: '';
+/* ═══════════════════════════
+   MODAL BACKDROP + MODAL
+   Appears over the browser frame
+   Backdrop dims everything behind
+═══════════════════════════ */
+.modal-backdrop {
   position: absolute;
   inset: 0;
-  background: linear-gradient(135deg, rgba(255,255,255,0.3), transparent);
+  background: rgba(0, 0, 0, 0);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 10;
+  pointer-events: none;
+  /* backdrop transitions */
+  transition: background .35s ease;
+}
+.modal-backdrop.open {
+  background: rgba(0, 0, 0, .38);
+  pointer-events: auto;
+  cursor: pointer; /* clicking backdrop could pause */
 }
 
-.img-thumbs {
-  display: flex;
-  gap: 8px;
-}
-
-.img-thumb {
-  width: 56px; height: 56px;
-  background: linear-gradient(135deg, #e8e8e8, #d8d8d8);
-  border-radius: 6px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 20px;
-  border: 2px solid transparent;
-  cursor: pointer;
-}
-
-.img-thumb.selected { border-color: var(--blue); }
-
-.listing-info {
-  padding: 24px;
-  background: white;
-}
-
-.listing-status-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-
-.status-badge {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  padding: 3px 8px;
-  border-radius: 4px;
-}
-
-.status-active { background: #E8F5E9; color: #2E7D32; }
-.status-slow { background: #FFF3E0; color: #E65100; }
-
-.listing-title {
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--text);
-  margin-bottom: 12px;
-  line-height: 1.35;
-}
-
-.listing-price {
-  font-size: 26px;
-  font-weight: 800;
-  color: var(--text);
-  margin-bottom: 6px;
-}
-
-.listing-price span {
-  font-size: 14px;
-  font-weight: 400;
-  color: var(--text-3);
-  margin-left: 6px;
-}
-
-.listing-stats {
-  display: flex;
-  gap: 16px;
-  padding: 12px 0;
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-  margin-bottom: 16px;
-}
-
-.stat-item {
-  text-align: center;
-}
-
-.stat-val {
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--text);
-}
-
-.stat-val.red { color: var(--red); }
-.stat-lbl {
-  font-size: 10px;
-  color: var(--text-3);
-  letter-spacing: 0.05em;
-}
-
-/* THE NUDGE CARD */
-.nudge-card {
-  margin: 20px 24px;
-  background: linear-gradient(135deg, #0055B8 0%, #0064D2 60%, #1878E8 100%);
-  border-radius: var(--radius);
-  padding: 20px;
-  position: relative;
+.modal-card {
+  background: var(--white);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-modal);
+  width: 540px;
+  max-width: calc(100% - 48px);
+  max-height: calc(100% - 80px);
+  display: flex; flex-direction: column;
   overflow: hidden;
-  cursor: pointer;
-  transform: translateY(0);
-  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s;
-  box-shadow: 0 4px 20px rgba(0,100,210,0.35);
-  animation: nudge-appear 0.6s cubic-bezier(0.34,1.4,0.64,1) 0.8s both;
-}
-
-@keyframes nudge-appear {
-  from { opacity: 0; transform: translateY(20px) scale(0.96); }
-  to   { opacity: 1; transform: translateY(0) scale(1); }
-}
-
-.nudge-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 32px rgba(0,100,210,0.45);
-}
-
-.nudge-card::before {
-  content: '';
-  position: absolute;
-  top: -40px; right: -40px;
-  width: 140px; height: 140px;
-  background: rgba(255,255,255,0.06);
-  border-radius: 50%;
-}
-
-.nudge-card::after {
-  content: '';
-  position: absolute;
-  bottom: -20px; right: 40px;
-  width: 80px; height: 80px;
-  background: rgba(255,255,255,0.04);
-  border-radius: 50%;
-}
-
-.nudge-eyebrow {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: rgba(255,255,255,0.65);
-  margin-bottom: 6px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.nudge-eyebrow::before {
-  content: '●';
-  color: #F5AF02;
-  font-size: 8px;
-  animation: pulse-dot 2s ease-in-out infinite;
-}
-
-@keyframes pulse-dot {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.3; }
-}
-
-.nudge-headline {
-  font-size: 17px;
-  font-weight: 800;
-  color: white;
-  margin-bottom: 6px;
-  line-height: 1.3;
-}
-
-.nudge-sub {
-  font-size: 12.5px;
-  color: rgba(255,255,255,0.72);
-  line-height: 1.5;
-  margin-bottom: 14px;
-}
-
-.nudge-stat-row {
-  display: flex;
-  gap: 12px;
-  margin-bottom: 16px;
-}
-
-.nudge-stat {
-  background: rgba(255,255,255,0.12);
-  border-radius: 8px;
-  padding: 8px 12px;
-  flex: 1;
-  text-align: center;
-}
-
-.nudge-stat-val {
-  font-size: 18px;
-  font-weight: 800;
-  color: white;
-}
-
-.nudge-stat-lbl {
-  font-size: 9px;
-  color: rgba(255,255,255,0.55);
-  letter-spacing: 0.06em;
-}
-
-.nudge-cta {
-  width: 100%;
-  background: white;
-  color: var(--blue);
-  border: none;
-  border-radius: 8px;
-  padding: 11px 0;
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  transition: background 0.15s;
-}
-
-.nudge-cta:hover { background: rgba(255,255,255,0.92); }
-
-.nudge-dismiss {
-  display: block;
-  text-align: center;
-  margin-top: 8px;
-  font-size: 11px;
-  color: rgba(255,255,255,0.4);
-  cursor: pointer;
-}
-
-/* ══════════════════════════════════════════
-   SCREEN 2: GUIDED ACTIVATION FLOW
-   "Your First Live" onboarding
-══════════════════════════════════════════ */
-#screen-onboard {
-  width: 100%;
-  max-width: 760px;
-  margin: 0 auto;
-}
-
-.onboard-card {
-  background: white;
-  border-radius: 20px;
-  box-shadow: var(--shadow-xl);
-  overflow: hidden;
-}
-
-.onboard-header {
-  background: linear-gradient(135deg, #0055B8, #1878E8);
-  padding: 32px 36px 24px;
-  position: relative;
-  overflow: hidden;
-}
-
-.onboard-header::before {
-  content: '';
-  position: absolute;
-  top: -60px; right: -60px;
-  width: 200px; height: 200px;
-  background: rgba(255,255,255,0.06);
-  border-radius: 50%;
-}
-
-.onboard-steps-track {
-  display: flex;
-  gap: 0;
-  margin-bottom: 20px;
-}
-
-.onboard-step-pip {
-  flex: 1;
-  height: 3px;
-  background: rgba(255,255,255,0.2);
-  border-radius: 2px;
-  margin-right: 4px;
-  transition: background 0.3s;
-  position: relative;
-  overflow: hidden;
-}
-
-.onboard-step-pip.done { background: rgba(255,255,255,0.9); }
-.onboard-step-pip.active { background: rgba(255,255,255,0.5); }
-.onboard-step-pip.active::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: white;
-  border-radius: 2px;
-  animation: fill-step 0.5s ease forwards;
-}
-
-@keyframes fill-step {
-  from { width: 0%; }
-  to   { width: 100%; }
-}
-
-.onboard-step-label {
-  font-size: 11px;
-  color: rgba(255,255,255,0.5);
-  letter-spacing: 0.08em;
-  font-weight: 600;
-  text-transform: uppercase;
-  margin-bottom: 6px;
-}
-
-.onboard-title {
-  font-size: 24px;
-  font-weight: 800;
-  color: white;
-  line-height: 1.2;
-}
-
-.onboard-body {
-  padding: 32px 36px;
-}
-
-/* Step 1: Lot Selection */
-.lot-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-  margin-bottom: 24px;
-}
-
-.lot-item {
-  border: 2px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 12px;
-  cursor: pointer;
-  transition: all 0.18s;
-  position: relative;
-  background: white;
-}
-
-.lot-item:hover { border-color: var(--blue-mid); }
-
-.lot-item.selected {
-  border-color: var(--blue);
-  background: var(--blue-light);
-}
-
-.lot-check {
-  position: absolute;
-  top: 8px; right: 8px;
-  width: 18px; height: 18px;
-  border-radius: 50%;
-  background: var(--blue);
-  display: none;
-  align-items: center;
-  justify-content: center;
-  color: white;
-  font-size: 10px;
-  font-weight: 700;
-}
-
-.lot-item.selected .lot-check { display: flex; }
-
-.lot-emoji {
-  font-size: 28px;
-  margin-bottom: 6px;
-  display: block;
-}
-
-.lot-name {
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--text);
-  margin-bottom: 2px;
-  line-height: 1.3;
-}
-
-.lot-price {
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--blue);
-}
-
-.lot-perf {
-  font-size: 10px;
-  color: var(--text-3);
-  margin-top: 2px;
-}
-
-.lot-perf.slow { color: #E65100; }
-
-/* Step 2: Schedule */
-.schedule-section {
-  margin-bottom: 20px;
-}
-
-.schedule-label {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-2);
-  margin-bottom: 8px;
-  letter-spacing: 0.03em;
-}
-
-.time-slots {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.time-slot {
-  border: 2px solid var(--border);
-  border-radius: var(--radius-xs);
-  padding: 8px 14px;
-  font-size: 12.5px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.15s;
-  color: var(--text);
-  background: white;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-}
-
-.time-slot:hover { border-color: var(--blue-mid); }
-.time-slot.selected { border-color: var(--blue); background: var(--blue-light); color: var(--blue); }
-
-.time-slot .slot-peak {
-  font-size: 9px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--green-bright);
-}
-
-.show-title-input {
-  width: 100%;
-  border: 2px solid var(--border);
-  border-radius: var(--radius-xs);
-  padding: 11px 14px;
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--text);
-  outline: none;
-  transition: border-color 0.15s;
-}
-
-.show-title-input:focus { border-color: var(--blue); }
-
-/* Step 3: Buyer Notify */
-.notify-preview {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 16px 18px;
-  margin-bottom: 16px;
-}
-
-.notify-preview-label {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--text-3);
-  margin-bottom: 10px;
-}
-
-.notify-email-mock {
-  background: white;
-  border-radius: 8px;
-  padding: 14px 16px;
-  border: 1px solid var(--border);
-}
-
-.email-subject {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--text);
-  margin-bottom: 4px;
-}
-
-.email-body {
-  font-size: 11.5px;
-  color: var(--text-2);
-  line-height: 1.55;
-}
-
-.email-highlight { color: var(--blue); font-weight: 600; }
-
-.buyer-count-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 16px;
-  background: #E8F5E9;
-  border-radius: var(--radius-xs);
-  margin-top: 12px;
-}
-
-.buyer-avatars {
-  display: flex;
-}
-
-.buyer-avatar {
-  width: 26px; height: 26px;
-  border-radius: 50%;
-  border: 2px solid white;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 12px;
-  margin-left: -8px;
-  background: #C8E6C9;
-}
-
-.buyer-avatar:first-child { margin-left: 0; }
-
-.buyer-count-text {
-  font-size: 12.5px;
-  font-weight: 600;
-  color: #2E7D32;
-  flex: 1;
-}
-
-/* Rep score row */
-.rep-banner {
-  background: linear-gradient(135deg, #F8F9FF, #EEF2FF);
-  border: 1px solid #D0D8F8;
-  border-radius: var(--radius-sm);
-  padding: 14px 18px;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-bottom: 20px;
-}
-
-.rep-score-big {
-  font-size: 28px;
-  font-weight: 800;
-  color: var(--blue);
-  line-height: 1;
-}
-
-.rep-info {
-  flex: 1;
-}
-
-.rep-title {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--text);
-  margin-bottom: 2px;
-}
-
-.rep-sub {
-  font-size: 11.5px;
-  color: var(--text-2);
-}
-
-.rep-badge {
-  background: var(--blue);
-  color: white;
-  font-size: 10px;
-  font-weight: 700;
-  padding: 4px 10px;
-  border-radius: 20px;
-  letter-spacing: 0.05em;
-}
-
-/* Nav buttons */
-.onboard-nav {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 20px 36px 28px;
-  border-top: 1px solid var(--border);
-}
-
-.btn-back {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-2);
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 10px 0;
-}
-
-.btn-next {
-  background: var(--blue);
-  color: white;
-  border: none;
-  border-radius: 10px;
-  padding: 12px 28px;
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.18s;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.btn-next:hover { background: #0055B8; transform: translateY(-1px); }
-
-.btn-launch {
-  background: linear-gradient(135deg, #0064D2, #1878E8);
-  box-shadow: 0 4px 16px rgba(0,100,210,0.4);
-}
-
-/* ══════════════════════════════════════════
-   SCREEN 3: SELLER WAR ROOM HUD
-══════════════════════════════════════════ */
-#screen-hud {
-  width: 100%;
-  max-width: 1180px;
-  margin: 0 auto;
-}
-
-.hud-layout {
-  display: grid;
-  grid-template-columns: 1fr 300px 280px;
-  grid-template-rows: auto 1fr;
-  gap: 12px;
-  height: calc(100vh - 160px);
-  min-height: 620px;
-}
-
-/* HUD Header Bar */
-.hud-topbar {
-  grid-column: 1 / -1;
-  background: #1A1D27;
-  border-radius: 12px;
-  padding: 12px 20px;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  border: 1px solid rgba(255,255,255,0.06);
-}
-
-.hud-live-badge {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  background: var(--red);
-  color: white;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  padding: 4px 12px;
-  border-radius: 20px;
-}
-
-.live-pulse {
-  width: 6px; height: 6px;
-  background: white;
-  border-radius: 50%;
-  animation: live-blink 1.2s ease-in-out infinite;
-}
-
-@keyframes live-blink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.3; }
-}
-
-.hud-show-title {
-  font-size: 15px;
-  font-weight: 700;
-  color: white;
-  flex: 1;
-}
-
-.hud-timer {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 22px;
-  font-weight: 500;
-  color: white;
-  letter-spacing: 0.04em;
-  min-width: 80px;
-  text-align: center;
-}
-
-.hud-timer.warning { color: var(--yellow); }
-
-.hud-viewers {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  background: rgba(255,255,255,0.06);
-  border-radius: 20px;
-  padding: 5px 12px;
-}
-
-.hud-viewers-count {
-  font-size: 13px;
-  font-weight: 700;
-  color: white;
-}
-
-.hud-viewers-label {
-  font-size: 10px;
-  color: rgba(255,255,255,0.4);
-}
-
-.hud-gmv {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-}
-
-.hud-gmv-val {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 18px;
-  font-weight: 500;
-  color: var(--green-bright);
-}
-
-.hud-gmv-lbl {
-  font-size: 9px;
-  color: rgba(255,255,255,0.3);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.hud-end-btn {
-  background: rgba(229,50,56,0.15);
-  border: 1px solid rgba(229,50,56,0.3);
-  color: var(--red);
-  border-radius: 8px;
-  padding: 7px 14px;
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.15s;
-}
-
-.hud-end-btn:hover { background: rgba(229,50,56,0.25); }
-
-/* Stream Preview Panel */
-.hud-stream {
-  background: #0E0E14;
-  border-radius: 12px;
-  overflow: hidden;
-  position: relative;
-  border: 1px solid rgba(255,255,255,0.06);
-  display: flex;
-  flex-direction: column;
-}
-
-.stream-preview-area {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  background: radial-gradient(ellipse at center, #1a1a2e 0%, #0E0E14 100%);
-}
-
-.stream-camera-feed {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 80px;
-  position: relative;
-}
-
-/* Animated camera shimmer */
-.stream-camera-feed::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(135deg,
-    rgba(255,255,255,0.02) 0%,
-    transparent 40%,
-    rgba(255,255,255,0.01) 100%
-  );
-  animation: cam-shimmer 4s ease-in-out infinite alternate;
-}
-
-@keyframes cam-shimmer {
-  from { opacity: 0.5; }
-  to   { opacity: 1; }
-}
-
-.stream-overlay-top {
-  position: absolute;
-  top: 12px; left: 12px; right: 12px;
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-}
-
-.stream-seller-badge {
-  background: rgba(0,0,0,0.7);
-  backdrop-filter: blur(8px);
-  border-radius: 8px;
-  padding: 8px 12px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.seller-avatar-sm {
-  width: 28px; height: 28px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, var(--blue), #4A9AE8);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 13px;
-  color: white;
-  font-weight: 700;
-}
-
-.seller-badge-info {
-  line-height: 1.2;
-}
-
-.seller-badge-name {
-  font-size: 12px;
-  font-weight: 700;
-  color: white;
-}
-
-.seller-badge-score {
-  font-size: 10px;
-  color: rgba(255,255,255,0.6);
-}
-
-.stream-overlay-bot {
-  position: absolute;
-  bottom: 0; left: 0; right: 0;
-  background: linear-gradient(transparent, rgba(0,0,0,0.75));
-  padding: 32px 14px 14px;
-}
-
-.current-lot-overlay {
-  background: rgba(0,0,0,0.6);
-  backdrop-filter: blur(8px);
-  border-radius: 10px;
-  padding: 10px 14px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.lot-overlay-emoji { font-size: 22px; }
-
-.lot-overlay-info { flex: 1; }
-
-.lot-overlay-name {
-  font-size: 12px;
-  font-weight: 700;
-  color: white;
-  margin-bottom: 1px;
-}
-
-.lot-overlay-bid {
-  font-size: 11px;
-  color: rgba(255,255,255,0.6);
-}
-
-.lot-overlay-price {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--yellow);
-}
-
-.lot-countdown {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 28px;
-  font-weight: 700;
-  color: white;
-  min-width: 36px;
-  text-align: center;
-  animation: countdown-pulse 1s ease-in-out infinite;
-}
-
-@keyframes countdown-pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.7; }
-}
-
-/* Bid velocity bar */
-.bid-velocity-bar {
-  height: 3px;
-  background: rgba(255,255,255,0.1);
-  position: relative;
-  overflow: hidden;
-}
-
-.bid-velocity-fill {
-  height: 100%;
-  background: linear-gradient(90deg, var(--green), var(--green-bright));
-  border-radius: 0 2px 2px 0;
-  animation: velocity-grow 3s ease-in-out infinite alternate;
-}
-
-@keyframes velocity-grow {
-  from { width: 45%; }
-  to   { width: 80%; }
-}
-
-/* Lot Queue Panel */
-.hud-queue {
-  background: #1A1D27;
-  border-radius: 12px;
-  border: 1px solid rgba(255,255,255,0.06);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
-.panel-header {
-  padding: 14px 16px;
-  border-bottom: 1px solid rgba(255,255,255,0.06);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.panel-title {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: rgba(255,255,255,0.4);
-}
-
-.panel-action {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--blue-mid);
-  cursor: pointer;
-  background: none;
-  border: none;
-}
-
-.queue-list {
-  flex: 1;
-  overflow-y: auto;
-  padding: 10px;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255,255,255,0.1) transparent;
-}
-
-.queue-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: 8px;
-  margin-bottom: 6px;
-  cursor: pointer;
-  transition: background 0.15s;
-  border: 1px solid transparent;
-}
-
-.queue-item:hover { background: rgba(255,255,255,0.04); }
-
-.queue-item.active-lot {
-  background: rgba(0,100,210,0.15);
-  border-color: rgba(0,100,210,0.3);
-}
-
-.queue-item.sold {
-  opacity: 0.4;
-}
-
-.queue-pos {
-  width: 20px; height: 20px;
-  border-radius: 50%;
-  background: rgba(255,255,255,0.08);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 10px;
-  color: rgba(255,255,255,0.4);
-  flex-shrink: 0;
-}
-
-.queue-item.active-lot .queue-pos {
-  background: var(--blue);
-  color: white;
-}
-
-.queue-item.sold .queue-pos {
-  background: rgba(134,184,23,0.2);
-  color: var(--green-bright);
-}
-
-.queue-emoji { font-size: 18px; flex-shrink: 0; }
-
-.queue-info { flex: 1; min-width: 0; }
-
-.queue-name {
-  font-size: 12px;
-  font-weight: 600;
-  color: rgba(255,255,255,0.8);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.queue-start {
-  font-size: 10px;
-  color: rgba(255,255,255,0.35);
-}
-
-.queue-price {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 12px;
-  font-weight: 500;
-  color: rgba(255,255,255,0.5);
-  flex-shrink: 0;
-}
-
-.queue-item.active-lot .queue-price { color: var(--yellow); }
-.queue-item.sold .queue-price { color: var(--green-bright); }
-
-.queue-add {
-  margin: 8px 10px;
-  border: 1px dashed rgba(255,255,255,0.12);
-  border-radius: 8px;
-  padding: 10px;
-  text-align: center;
-  font-size: 12px;
-  color: rgba(255,255,255,0.25);
-  cursor: pointer;
-  transition: all 0.15s;
-}
-
-.queue-add:hover {
-  border-color: rgba(0,100,210,0.4);
-  color: var(--blue-mid);
-}
-
-/* Chat Panel */
-.hud-chat {
-  background: #1A1D27;
-  border-radius: 12px;
-  border: 1px solid rgba(255,255,255,0.06);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
-.chat-feed {
-  flex: 1;
-  overflow-y: auto;
-  padding: 10px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255,255,255,0.1) transparent;
-}
-
-.chat-msg {
-  display: flex;
-  gap: 8px;
-  align-items: flex-start;
-  animation: msg-in 0.3s ease;
-}
-
-@keyframes msg-in {
-  from { opacity: 0; transform: translateY(6px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-.chat-avatar {
-  width: 22px; height: 22px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 11px;
-  flex-shrink: 0;
-  margin-top: 1px;
-}
-
-.chat-bubble {
-  background: rgba(255,255,255,0.06);
-  border-radius: 0 8px 8px 8px;
-  padding: 6px 10px;
-  max-width: 200px;
-}
-
-.chat-username {
-  font-size: 10px;
-  font-weight: 700;
-  margin-bottom: 1px;
-}
-
-.chat-text {
-  font-size: 12px;
-  color: rgba(255,255,255,0.75);
-  line-height: 1.4;
-}
-
-.chat-msg.bid-msg .chat-bubble {
-  background: rgba(245,175,2,0.12);
-  border: 1px solid rgba(245,175,2,0.2);
-}
-
-.chat-msg.bid-msg .chat-username { color: var(--yellow); }
-
-.chat-msg.new-viewer .chat-bubble {
-  background: rgba(0,100,210,0.1);
-  border: 1px solid rgba(0,100,210,0.2);
-}
-
-.chat-msg.new-viewer .chat-username { color: var(--blue-mid); }
-
-.chat-input-row {
-  padding: 10px 12px;
-  border-top: 1px solid rgba(255,255,255,0.06);
-  display: flex;
-  gap: 8px;
-}
-
-.chat-input {
-  flex: 1;
-  background: rgba(255,255,255,0.06);
-  border: 1px solid rgba(255,255,255,0.1);
-  border-radius: 8px;
-  padding: 8px 12px;
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 12px;
-  color: white;
-  outline: none;
-}
-
-.chat-input::placeholder { color: rgba(255,255,255,0.25); }
-
-.chat-send {
-  background: var(--blue);
-  border: none;
-  border-radius: 8px;
-  width: 32px;
-  height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  color: white;
-  font-size: 14px;
-}
-
-/* Bid notification toast */
-.bid-toast {
-  position: fixed;
-  top: 80px; right: 24px;
-  background: #1A1D27;
-  border: 1px solid rgba(245,175,2,0.3);
-  border-radius: 12px;
-  padding: 14px 18px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  box-shadow: var(--shadow-lg);
-  transform: translateX(120%);
-  transition: transform 0.35s cubic-bezier(0.34,1.4,0.64,1);
-  z-index: 100;
-  min-width: 240px;
-}
-
-.bid-toast.show { transform: translateX(0); }
-
-.toast-icon {
-  font-size: 22px;
-  flex-shrink: 0;
-}
-
-.toast-info { flex: 1; }
-
-.toast-label {
-  font-size: 10px;
-  color: rgba(255,255,255,0.4);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  margin-bottom: 2px;
-}
-
-.toast-val {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 20px;
-  font-weight: 600;
-  color: var(--yellow);
-}
-
-.toast-bidder {
-  font-size: 11px;
-  color: rgba(255,255,255,0.5);
-}
-
-/* ══════════════════════════════════════════
-   SCREEN 4: POST-SHOW CELEBRATION
-══════════════════════════════════════════ */
-#screen-celebrate {
-  width: 100%;
-  max-width: 560px;
-  margin: 0 auto;
-}
-
-.celebrate-card {
-  background: #1A1D27;
-  border-radius: 20px;
-  overflow: hidden;
-  box-shadow: var(--shadow-xl);
-  text-align: center;
-  border: 1px solid rgba(255,255,255,0.06);
-}
-
-.celebrate-top {
-  background: linear-gradient(135deg, #0A4A9A, #0064D2 50%, #1878E8);
-  padding: 36px 36px 28px;
-  position: relative;
-  overflow: hidden;
-}
-
-.confetti-bg {
-  position: absolute;
-  inset: 0;
-  background-image:
-    radial-gradient(circle at 20% 30%, rgba(245,175,2,0.15) 0%, transparent 30%),
-    radial-gradient(circle at 80% 70%, rgba(134,184,23,0.15) 0%, transparent 30%),
-    radial-gradient(circle at 60% 20%, rgba(229,50,56,0.1) 0%, transparent 25%);
-}
-
-.celebrate-trophy {
-  font-size: 56px;
-  margin-bottom: 12px;
-  display: block;
-  animation: trophy-bounce 0.8s cubic-bezier(0.34,1.6,0.64,1) 0.2s both;
-}
-
-@keyframes trophy-bounce {
-  from { transform: scale(0.3) rotate(-10deg); opacity: 0; }
-  to   { transform: scale(1) rotate(0deg); opacity: 1; }
-}
-
-.celebrate-headline {
-  font-size: 28px;
-  font-weight: 800;
-  color: white;
-  margin-bottom: 6px;
-  position: relative;
-}
-
-.celebrate-sub {
-  font-size: 14px;
-  color: rgba(255,255,255,0.65);
-  position: relative;
-}
-
-.celebrate-stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0;
-  border-bottom: 1px solid rgba(255,255,255,0.06);
-}
-
-.celebrate-stat {
-  padding: 24px 16px;
-  border-right: 1px solid rgba(255,255,255,0.06);
-  animation: stat-count 0.6s ease forwards;
+  /* Enter animation */
   opacity: 0;
+  transform: scale(.94) translateY(12px);
+  transition: opacity .28s ease, transform .28s cubic-bezier(.34,1.2,.64,1);
+  pointer-events: none;
+}
+.modal-backdrop.open .modal-card {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+  pointer-events: auto;
+  cursor: default;
 }
 
-.celebrate-stat:last-child { border-right: none; }
+/* Prevent backdrop click from bubbling through card */
+.modal-card { cursor: default; }
 
-.celebrate-stat:nth-child(1) { animation-delay: 0.4s; }
-.celebrate-stat:nth-child(2) { animation-delay: 0.55s; }
-.celebrate-stat:nth-child(3) { animation-delay: 0.7s; }
-
-@keyframes stat-count {
-  from { opacity: 0; transform: translateY(10px); }
-  to   { opacity: 1; transform: translateY(0); }
+/* Modal head */
+.modal-head {
+  flex-shrink: 0; padding: 18px 24px 14px;
+  border-bottom: 1px solid var(--border);
 }
+.modal-prog-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.modal-step-lbl { font-size: 11px; font-weight: 500; color: var(--muted); white-space: nowrap; flex-shrink: 0; }
+.pips { display: flex; gap: 4px; flex: 1; }
+.pip { flex: 1; height: 3px; border-radius: 2px; background: var(--g100); }
+.pip.done { background: var(--blue); }
+.pip.cur  { background: var(--g100); position: relative; overflow: hidden; }
+.pip.cur::after { content: ''; position: absolute; inset: 0; background: var(--blue); animation: pf .35s ease forwards; }
+@keyframes pf { from{width:0;} to{width:100%;} }
+.modal-title { font-size: 17px; font-weight: 700; color: var(--text); }
 
-.cel-stat-val {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 28px;
-  font-weight: 600;
-  color: white;
-  margin-bottom: 4px;
+/* Modal body */
+.modal-body { flex: 1; padding: 16px 24px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--g200) transparent; }
+
+/* Modal step panels — instant swap, no animation */
+.modal-panel { display: none; }
+.modal-panel.active { display: block; }
+
+/* Modal foot */
+.modal-foot {
+  flex-shrink: 0; padding: 12px 24px;
+  border-top: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
 }
+.btn-ghost   { font-family: var(--font); font-size: 13px; font-weight: 500; color: var(--muted); background: none; border: none; cursor: pointer; padding: 8px 0; }
+.btn-primary { font-family: var(--font); font-size: 13px; font-weight: 700; color: #fff; background: var(--blue); border: none; border-radius: 4px; padding: 9px 22px; cursor: pointer; }
+.btn-primary.final { background: #2952CC; }
 
-.cel-stat-val.green { color: var(--green-bright); }
-.cel-stat-val.yellow { color: var(--yellow); }
+/* ═══════════════════════════
+   MODAL CONTENT STYLES
+═══════════════════════════ */
 
-.cel-stat-lbl {
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: rgba(255,255,255,0.35);
+/* Lots */
+.body-hint { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+.lot-grid  { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; }
+.lot       { border: 1px solid var(--border); border-radius: 6px; padding: 10px; position: relative; background: var(--white); }
+.lot.sel   { border: 2px solid var(--blue); background: var(--blue-l); }
+.lot-ck    { position: absolute; top: 6px; right: 6px; width: 16px; height: 16px; border-radius: 50%; background: var(--blue); display: none; align-items: center; justify-content: center; color: #fff; font-size: 9px; font-weight: 700; }
+.lot.sel .lot-ck { display: flex; }
+.lot-em  { font-size: 20px; display: block; margin-bottom: 4px; }
+.lot-nm  { font-size: 11px; font-weight: 600; color: var(--text); line-height: 1.3; margin-bottom: 2px; }
+.lot-pr  { font-size: 11px; font-weight: 700; color: var(--blue); }
+.lot-fl  { font-size: 9px; color: #CC6600; margin-top: 2px; }
+.lot-fl.ok { color: var(--muted); }
+
+/* Schedule */
+.f-lbl { font-size: 11px; font-weight: 600; color: var(--text); margin-bottom: 5px; }
+.f-inp { width: 100%; border: 1px solid var(--g200); border-radius: 4px; padding: 8px 11px; font-family: var(--font); font-size: 13px; outline: none; margin-bottom: 14px; transition: border-color .15s; }
+.f-inp:focus { border-color: var(--blue); }
+.time-opts { display: flex; gap: 8px; margin-bottom: 10px; }
+.time-opt  { flex: 1; border: 1px solid var(--border); border-radius: 6px; padding: 10px 8px; text-align: center; cursor: pointer; background: var(--white); }
+.time-opt.sel { border: 2px solid var(--blue); background: var(--blue-l); }
+.to-d { font-size: 10px; font-weight: 600; color: var(--muted); margin-bottom: 2px; }
+.to-t { font-size: 13px; font-weight: 700; color: var(--text); }
+.to-p { font-size: 9px; font-weight: 600; color: var(--green-d); margin-top: 3px; }
+.time-opt.sel .to-d, .time-opt.sel .to-t { color: var(--blue); }
+.f-custom { width: 100%; border: 1px dashed var(--g200); border-radius: 4px; padding: 8px 11px; font-family: var(--font); font-size: 12px; color: var(--muted); background: var(--g50); outline: none; }
+
+/* Notify */
+.tog-row { display: flex; align-items: center; justify-content: space-between; padding: 11px 12px; border: 1px solid var(--border); border-radius: 6px; margin-bottom: 10px; }
+.tog-lbl { font-size: 13px; font-weight: 600; color: var(--text); }
+.tog-sub { font-size: 11px; color: var(--muted); margin-top: 1px; }
+.tog-sw  { width: 38px; height: 22px; border-radius: 11px; background: var(--blue); position: relative; cursor: pointer; flex-shrink: 0; transition: background .18s; }
+.tog-sw::after { content: ''; position: absolute; top: 3px; left: 19px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: left .18s; }
+.tog-sw.off { background: var(--g200); }
+.tog-sw.off::after { left: 3px; }
+.buyer-ct-row { display: flex; align-items: center; gap: 10px; padding: 9px 12px; background: #F2F9EC; border: 1px solid #C2DDA8; border-radius: 6px; margin-bottom: 12px; }
+.bfaces { display: flex; }
+.bface  { width: 22px; height: 22px; border-radius: 50%; background: #C8E6A0; border: 2px solid #fff; display: flex; align-items: center; justify-content: center; font-size: 10px; margin-left: -5px; }
+.bface:first-child { margin-left: 0; }
+.buyer-ct-t { font-size: 12px; font-weight: 600; color: var(--green-d); }
+.email-card { border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+.email-hd   { background: var(--g50); padding: 7px 12px; border-bottom: 1px solid var(--border); }
+.email-lbl  { font-size: 9px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.email-bd   { padding: 10px 12px; }
+.email-sub  { font-size: 12px; font-weight: 700; color: var(--text); margin-bottom: 5px; }
+.email-txt  { font-size: 11px; color: var(--g600); line-height: 1.55; }
+.email-lnk  { color: var(--blue); font-weight: 600; }
+
+/* ═══════════════════════════
+   CAPTION BAR
+═══════════════════════════ */
+.cap-bar {
+  position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
+  background: rgba(12,12,12,.76); backdrop-filter: blur(8px);
+  border-radius: var(--r-pill); padding: 5px 16px;
+  display: flex; align-items: center; gap: 8px; white-space: nowrap;
+  pointer-events: none; z-index: 50;
+  opacity: 0; transition: opacity .25s ease;
 }
+.cap-bar.show { opacity: 1; }
+.cap-n { font-size: 10px; font-weight: 700; color: rgba(255,255,255,.4); text-transform: uppercase; letter-spacing: .05em; }
+.cap-d { color: rgba(255,255,255,.18); }
+.cap-t { font-size: 11px; font-weight: 500; color: rgba(255,255,255,.84); }
 
-.celebrate-body {
-  padding: 28px 32px;
-}
-
-.next-show-prompt {
-  background: rgba(255,255,255,0.04);
-  border: 1px solid rgba(255,255,255,0.08);
-  border-radius: 12px;
-  padding: 18px 20px;
-  margin-bottom: 20px;
-  text-align: left;
-}
-
-.next-show-label {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: rgba(255,255,255,0.35);
-  margin-bottom: 8px;
-}
-
-.next-show-suggestion {
-  font-size: 15px;
-  font-weight: 700;
-  color: white;
-  margin-bottom: 4px;
-}
-
-.next-show-reason {
-  font-size: 12px;
-  color: rgba(255,255,255,0.45);
-  margin-bottom: 14px;
-}
-
-.next-dates {
-  display: flex;
-  gap: 8px;
-}
-
-.next-date {
-  border: 1px solid rgba(255,255,255,0.12);
-  border-radius: 8px;
-  padding: 8px 14px;
-  font-size: 12px;
-  font-weight: 600;
-  color: rgba(255,255,255,0.6);
-  cursor: pointer;
-  transition: all 0.15s;
-  text-align: center;
-  flex: 1;
-}
-
-.next-date:hover { border-color: var(--blue-mid); color: var(--blue-mid); }
-.next-date.pick { border-color: var(--blue); color: var(--blue-mid); background: rgba(0,100,210,0.1); }
-
-.next-date .peak-tag {
-  font-size: 9px;
-  color: var(--green-bright);
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  display: block;
-  margin-top: 2px;
-}
-
-.followers-gained {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  background: rgba(134,184,23,0.08);
-  border: 1px solid rgba(134,184,23,0.2);
-  border-radius: 10px;
-  padding: 12px 16px;
-  margin-bottom: 20px;
-  text-align: left;
-}
-
-.followers-num {
-  font-size: 26px;
-  font-weight: 800;
-  color: var(--green-bright);
-  line-height: 1;
-}
-
-.followers-info { flex: 1; }
-
-.followers-title {
-  font-size: 13px;
-  font-weight: 700;
-  color: rgba(255,255,255,0.85);
-}
-
-.followers-sub {
-  font-size: 11px;
-  color: rgba(255,255,255,0.4);
-}
-
-.celebrate-actions {
-  display: flex;
-  gap: 10px;
-}
-
-.btn-sched {
-  flex: 2;
-  background: var(--blue);
-  color: white;
-  border: none;
-  border-radius: 10px;
-  padding: 14px;
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.18s;
-}
-
-.btn-sched:hover { background: #0055B8; }
-
-.btn-dashboard {
-  flex: 1;
-  background: rgba(255,255,255,0.06);
-  color: rgba(255,255,255,0.7);
-  border: 1px solid rgba(255,255,255,0.1);
-  border-radius: 10px;
-  padding: 14px;
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.15s;
-}
-
-.btn-dashboard:hover { background: rgba(255,255,255,0.1); }
-
-/* ── SCROLLBAR STYLING ── */
-::-webkit-scrollbar { width: 4px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
-
-/* ── SECTION HEADER ANNOTATION ── */
-.screen-annotation {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 20px;
-}
-
-.annotation-chip {
-  background: rgba(0,100,210,0.15);
-  border: 1px solid rgba(0,100,210,0.3);
-  border-radius: 20px;
-  padding: 5px 14px;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--blue-mid);
-}
-
-.annotation-text {
-  font-size: 12px;
-  color: rgba(255,255,255,0.3);
-  flex: 1;
-}
-
-.annotation-rice {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 10px;
-  color: rgba(255,255,255,0.2);
-}
+/* ═══════════════════════════
+   PROGRESS RAIL
+═══════════════════════════ */
+.prog-rail { flex-shrink: 0; height: 4px; background: var(--g100); }
+.prog-fill { height: 100%; background: var(--blue); width: 0%; }
 </style>
 </head>
 <body>
-
 <div class="shell">
 
-  <!-- META BAR -->
-  <div class="meta-bar">
-    <span class="meta-label">eBay Live · Seller Experience Prototype · v1.0</span>
-    <div class="flow-stepper">
-      <button class="flow-step active" onclick="goTo(1)">01 · Nudge</button>
-      <span class="flow-arrow">›</span>
-      <button class="flow-step" onclick="goTo(2)" id="step2">02 · Activate</button>
-      <span class="flow-arrow">›</span>
-      <button class="flow-step" onclick="goTo(3)" id="step3">03 · War Room</button>
-      <span class="flow-arrow">›</span>
-      <button class="flow-step" onclick="goTo(4)" id="step4">04 · Celebrate</button>
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="ebay-mark">ebay</div>
+    <div class="t-sep"></div>
+    <span class="t-lbl">Live Seller Nudge Demo</span>
+
+    <div class="step-track">
+      <div class="step-item active" id="step0" onclick="jumpTo(0)">
+        <div class="step-bubble">1</div>
+        <span class="step-lbl">Nudge</span>
+      </div>
+      <div class="step-conn"></div>
+      <div class="step-item" id="step1" onclick="jumpTo(1)">
+        <div class="step-bubble">2</div>
+        <span class="step-lbl">Select Items</span>
+      </div>
+      <div class="step-conn"></div>
+      <div class="step-item" id="step2" onclick="jumpTo(2)">
+        <div class="step-bubble">3</div>
+        <span class="step-lbl">Schedule</span>
+      </div>
+      <div class="step-conn"></div>
+      <div class="step-item" id="step3" onclick="jumpTo(3)">
+        <div class="step-bubble">4</div>
+        <span class="step-lbl">Notify</span>
+      </div>
     </div>
-    <span class="meta-label">Click through to navigate</span>
+
+    <div class="pause-badge" id="pbadge">⏸ Paused</div>
+    <button class="replay-btn" onclick="doReplay(event)">↺ Replay</button>
   </div>
 
-  <div class="screen-wrap">
+  <!-- STAGE -->
+  <div class="stage" id="stage" onclick="handleStageClick()">
 
-    <!-- ═══════ SCREEN 1: NUDGE ═══════ -->
-    <div class="screen active" id="s1">
-      <div class="screen-annotation">
-        <div class="annotation-chip">Flow 01 · Contextual Nudge</div>
-        <span class="annotation-text">Existing eBay seller views a slow listing → Live upsell nudge appears in sidebar</span>
-        <span class="annotation-rice">RICE #1 · Score: 315</span>
+    <!-- ── BROWSER FRAME (always visible) ── -->
+    <div class="browser-wrap" id="browser-wrap">
+      <div class="browser-chrome">
+        <div class="bdots"><i></i><i></i><i></i></div>
+        <div class="b-url">ebay.com / myebay / selling / gretzky-87-topps-psa7</div>
       </div>
-
-      <div id="screen-nudge">
-        <div class="browser-chrome">
-          <div class="browser-dots"><span></span><span></span><span></span></div>
-          <div class="browser-url">ebay.com › myebay › selling › item › 235917482-1987-topps-gretzky</div>
+      <div class="browser-body">
+        <div class="ebay-nav">
+          <div class="ebay-nav-logo">ebay</div>
+          <span class="nav-l">Summary</span>
+          <span class="nav-l on">Active Listings</span>
+          <span class="nav-l">Sold</span>
+          <span class="nav-l">Live ✨</span>
         </div>
-        <div class="browser-body">
-          <div class="ebay-nav">
-            <div class="ebay-logo">ebay</div>
-            <div class="ebay-nav-links">
-              <a class="ebay-nav-link">Summary</a>
-              <a class="ebay-nav-link active-link">Active Listings</a>
-              <a class="ebay-nav-link">Sold</a>
-              <a class="ebay-nav-link">Orders</a>
-              <a class="ebay-nav-link">Live ✨</a>
+        <div class="listing-grid">
+          <div class="listing-img-col">
+            <div class="main-img">🏒</div>
+            <div class="thumbs">
+              <div class="thumb sel">🏒</div>
+              <div class="thumb">📋</div>
+              <div class="thumb">🔍</div>
             </div>
           </div>
-
-          <div class="listing-page">
-            <div class="listing-images">
-              <div class="img-main">🏒</div>
-              <div class="img-thumbs">
-                <div class="img-thumb selected">🏒</div>
-                <div class="img-thumb">📋</div>
-                <div class="img-thumb">🔍</div>
-              </div>
+          <div class="listing-detail-col">
+            <div class="l-cond">Pre-owned</div>
+            <div class="l-title">1987 Topps Wayne Gretzky #53 — PSA 7 NM</div>
+            <div class="l-price">$215.00</div>
+            <div class="l-sub">Starting bid · No bids yet</div>
+            <div class="l-stats">
+              <div class="l-stat"><div class="ls-v">0</div><div class="ls-l">Bids</div></div>
+              <div class="l-stat"><div class="ls-v">14</div><div class="ls-l">Days listed</div></div>
+              <div class="l-stat"><div class="ls-v ok">41</div><div class="ls-l">Views</div></div>
             </div>
-
-            <div class="listing-info">
-              <div class="listing-status-row">
-                <span class="status-badge status-active">Active</span>
-                <span class="status-badge status-slow">⚠ Low Views</span>
+            <div class="nudge">
+              <div class="n-ey"><div class="n-dot"></div>Live Selling Insight</div>
+              <div class="n-h">This card sells for 33% more when sold live</div>
+              <div class="n-b">Hockey cards in this range average $287 on eBay Live.</div>
+              <div class="n-ms">
+                <div class="n-m"><div class="n-mv">4×</div><div class="n-ml">More bids</div></div>
+                <div class="n-m"><div class="n-mv">$287</div><div class="n-ml">Avg sale</div></div>
+                <div class="n-m"><div class="n-mv">5 min</div><div class="n-ml">Setup</div></div>
               </div>
-
-              <div class="listing-title">1987 Topps Wayne Gretzky #53 — PSA 7 — HOF Legend</div>
-              <div class="listing-price">$215.00 <span>Starting bid</span></div>
-
-              <div class="listing-stats">
-                <div class="stat-item">
-                  <div class="stat-val red">0</div>
-                  <div class="stat-lbl">Bids</div>
-                </div>
-                <div class="stat-item">
-                  <div class="stat-val red">3</div>
-                  <div class="stat-lbl">Watchers</div>
-                </div>
-                <div class="stat-item">
-                  <div class="stat-val red">14</div>
-                  <div class="stat-lbl">Days Listed</div>
-                </div>
-                <div class="stat-item">
-                  <div class="stat-val">41</div>
-                  <div class="stat-lbl">Views</div>
-                </div>
-              </div>
-
-              <!-- THE NUDGE -->
-              <div class="nudge-card" onclick="goTo(2)">
-                <div class="nudge-eyebrow">Live Selling Insight</div>
-                <div class="nudge-headline">This card gets 4× more bids when sold live</div>
-                <div class="nudge-sub">Hockey cards in your price range average $287 sold live — $72 more than your ask. Tap to schedule a show in under 5 minutes.</div>
-
-                <div class="nudge-stat-row">
-                  <div class="nudge-stat">
-                    <div class="nudge-stat-val">4×</div>
-                    <div class="nudge-stat-lbl">More Bids</div>
-                  </div>
-                  <div class="nudge-stat">
-                    <div class="nudge-stat-val">$287</div>
-                    <div class="nudge-stat-lbl">Avg Live Sale</div>
-                  </div>
-                  <div class="nudge-stat">
-                    <div class="nudge-stat-val">5min</div>
-                    <div class="nudge-stat-lbl">To Go Live</div>
-                  </div>
-                </div>
-
-                <button class="nudge-cta">
-                  🎥 Schedule Your Live Show →
-                </button>
-                <span class="nudge-dismiss">Maybe later</span>
-              </div>
-
+              <button class="n-cta" onclick="handleNudgeCta(event)">Schedule your live show →</button>
             </div>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- ═══════ SCREEN 2: ONBOARD ═══════ -->
-    <div class="screen" id="s2">
-      <div class="screen-annotation">
-        <div class="annotation-chip">Flow 02 · Guided Activation</div>
-        <span class="annotation-text">"Your First Live" — 3-step setup. Pre-populated from existing listings. Notifies past buyers automatically.</span>
-        <span class="annotation-rice">RICE #2 · Score: 216</span>
-      </div>
+    <!-- ── MODAL BACKDROP + CARD ── -->
+    <div class="modal-backdrop" id="modal-backdrop" onclick="handleBackdropClick(event)">
+      <div class="modal-card" id="modal-card" onclick="event.stopPropagation()">
 
-      <div id="screen-onboard">
-        <div class="onboard-card">
-          <div class="onboard-header">
-            <div class="onboard-steps-track" id="steps-track">
-              <div class="onboard-step-pip active" id="pip1"></div>
-              <div class="onboard-step-pip" id="pip2"></div>
-              <div class="onboard-step-pip" id="pip3"></div>
-            </div>
-            <div class="onboard-step-label" id="step-eyebrow">Step 1 of 3 · Select Your Lots</div>
-            <div class="onboard-title" id="step-title">Pick items to sell live.<br>We pre-selected your best fits. ✓</div>
-          </div>
-
-          <!-- Step Bodies -->
-          <div id="onboard-step-1">
-            <div class="onboard-body">
-              <div style="font-size:12.5px; color:var(--text-2); margin-bottom:14px;">
-                These items from your inventory are great candidates for live selling, based on category demand and bid history. Select up to 6.
-              </div>
-              <div class="lot-grid" id="lot-grid">
-                <div class="lot-item selected" onclick="toggleLot(this)">
-                  <div class="lot-check">✓</div>
-                  <span class="lot-emoji">🏒</span>
-                  <div class="lot-name">1987 Topps Gretzky PSA 7</div>
-                  <div class="lot-price">$215 start</div>
-                  <div class="lot-perf slow">⚠ 14 days, 0 bids</div>
-                </div>
-                <div class="lot-item selected" onclick="toggleLot(this)">
-                  <div class="lot-check">✓</div>
-                  <span class="lot-emoji">🏀</span>
-                  <div class="lot-name">1986 Fleer Jordan RC PSA 6</div>
-                  <div class="lot-price">$340 start</div>
-                  <div class="lot-perf slow">⚠ 9 days, 1 bid</div>
-                </div>
-                <div class="lot-item" onclick="toggleLot(this)">
-                  <div class="lot-check">✓</div>
-                  <span class="lot-emoji">⚾</span>
-                  <div class="lot-name">1952 Topps Mantle Reprint</div>
-                  <div class="lot-price">$45 start</div>
-                  <div class="lot-perf">Active 3 days</div>
-                </div>
-                <div class="lot-item selected" onclick="toggleLot(this)">
-                  <div class="lot-check">✓</div>
-                  <span class="lot-emoji">🏈</span>
-                  <div class="lot-name">2000 Contenders Brady RC</div>
-                  <div class="lot-price">$480 start</div>
-                  <div class="lot-perf slow">⚠ 21 days, 0 bids</div>
-                </div>
-                <div class="lot-item" onclick="toggleLot(this)">
-                  <div class="lot-check">✓</div>
-                  <span class="lot-emoji">⚽</span>
-                  <div class="lot-name">2004 Panini Messi Rookie</div>
-                  <div class="lot-price">$195 start</div>
-                  <div class="lot-perf">Active 6 days</div>
-                </div>
-                <div class="lot-item" onclick="toggleLot(this)">
-                  <div class="lot-check">✓</div>
-                  <span class="lot-emoji">🎾</span>
-                  <div class="lot-name">1968 Topps Ashe Rookie</div>
-                  <div class="lot-price">$85 start</div>
-                  <div class="lot-perf">Active 2 days</div>
-                </div>
-              </div>
+        <!-- Modal head — step label + pips + title update via JS -->
+        <div class="modal-head">
+          <div class="modal-prog-row">
+            <span class="modal-step-lbl" id="step-lbl">Step 1 of 3</span>
+            <div class="pips" id="pips-row">
+              <div class="pip cur" id="pip0"></div>
+              <div class="pip" id="pip1"></div>
+              <div class="pip" id="pip2"></div>
             </div>
           </div>
-
-          <div id="onboard-step-2" style="display:none">
-            <div class="onboard-body">
-              <div class="rep-banner">
-                <div class="rep-score-big">99.1%</div>
-                <div class="rep-info">
-                  <div class="rep-title">Your eBay reputation auto-displays to viewers</div>
-                  <div class="rep-sub">8,241 sales · Top Rated Plus · Member since 2011 — shown live during bidding</div>
-                </div>
-                <div class="rep-badge">Auto-On</div>
-              </div>
-
-              <div class="schedule-section">
-                <div class="schedule-label">Show Title</div>
-                <input class="show-title-input" type="text" value="🏆 Sports Cards Blowout — Gretzky, Jordan, Brady!">
-              </div>
-
-              <div class="schedule-section">
-                <div class="schedule-label">Pick a Time — Recommended based on your buyers' activity</div>
-                <div class="time-slots">
-                  <div class="time-slot" onclick="pickTime(this)">
-                    <span>Today</span>
-                    <span>7:00 PM</span>
-                  </div>
-                  <div class="time-slot selected" onclick="pickTime(this)">
-                    <span>Tomorrow</span>
-                    <span>8:00 PM</span>
-                    <span class="slot-peak">Peak Window</span>
-                  </div>
-                  <div class="time-slot" onclick="pickTime(this)">
-                    <span>Sat</span>
-                    <span>2:00 PM</span>
-                    <span class="slot-peak">Weekend Peak</span>
-                  </div>
-                  <div class="time-slot" onclick="pickTime(this)">
-                    <span>Sun</span>
-                    <span>7:30 PM</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div id="onboard-step-3" style="display:none">
-            <div class="onboard-body">
-              <div class="notify-preview">
-                <div class="notify-preview-label">Email Preview — Sent to your past buyers</div>
-                <div class="notify-email-mock">
-                  <div class="email-subject">📺 LiveSeller_DKirk is going live tomorrow at 8PM →</div>
-                  <div class="email-body" style="margin-top:8px;">
-                    <span class="email-highlight">You've bought from this seller before</span> — and they're hosting their first live show. Get early access to bid on <span class="email-highlight">Gretzky, Jordan & Brady cards</span> before they open to the public.
-                    <br><br>
-                    <strong>Tomorrow · 8:00 PM EST · eBay Live</strong>
-                  </div>
-                </div>
-                <div class="buyer-count-row">
-                  <div class="buyer-avatars">
-                    <div class="buyer-avatar">👤</div>
-                    <div class="buyer-avatar">👤</div>
-                    <div class="buyer-avatar">👤</div>
-                    <div class="buyer-avatar">👤</div>
-                  </div>
-                  <div class="buyer-count-text">+142 past buyers will be notified automatically</div>
-                </div>
-              </div>
-              <div style="background: linear-gradient(135deg,rgba(0,100,210,0.07),rgba(0,100,210,0.03)); border:1px solid rgba(0,100,210,0.15); border-radius:10px; padding:16px 18px;">
-                <div style="font-size:13px; font-weight:700; color:var(--text); margin-bottom:6px;">You're ready. Here's what happens next:</div>
-                <div style="font-size:12.5px; color:var(--text-2); line-height:1.7;">
-                  ✅ Your 3 lots are queued and ready<br>
-                  ✅ 142 buyers will be notified by email<br>
-                  ✅ Your show page goes live with a countdown timer<br>
-                  ✅ 10 minutes before showtime, you'll get a reminder
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="onboard-nav">
-            <button class="btn-back" id="back-btn" onclick="onboardBack()" style="visibility:hidden">← Back</button>
-            <button class="btn-next" id="next-btn" onclick="onboardNext()">
-              Choose Schedule →
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ═══════ SCREEN 3: WAR ROOM ═══════ -->
-    <div class="screen" id="s3">
-      <div class="screen-annotation">
-        <div class="annotation-chip">Flow 03 · Live Seller HUD</div>
-        <span class="annotation-text">The War Room — unified single-screen command center. Stream, queue, bids, chat. Zero tab switching.</span>
-        <span class="annotation-rice">RICE #3 · Score: 162</span>
-      </div>
-
-      <div id="screen-hud">
-        <!-- TOP BAR -->
-        <div class="hud-topbar">
-          <div class="hud-live-badge"><div class="live-pulse"></div>LIVE</div>
-          <div class="hud-show-title">🏆 Sports Cards Blowout — Gretzky, Jordan, Brady!</div>
-          <div class="hud-timer" id="hud-timer">24:17</div>
-          <div class="hud-viewers">
-            <span style="font-size:14px;">👁</span>
-            <div class="hud-viewers-count" id="viewer-count">847</div>
-            <div class="hud-viewers-label">viewers</div>
-          </div>
-          <div class="hud-gmv">
-            <div class="hud-gmv-val" id="hud-gmv">$0</div>
-            <div class="hud-gmv-lbl">Show GMV</div>
-          </div>
-          <button class="hud-end-btn" onclick="goTo(4)">End Show</button>
+          <div class="modal-title" id="modal-title">Select items to sell live</div>
         </div>
 
-        <div class="hud-layout" style="grid-template-rows: unset; height: auto;">
-          <!-- STREAM PREVIEW -->
-          <div class="hud-stream" style="min-height:440px;">
-            <div class="bid-velocity-bar"><div class="bid-velocity-fill"></div></div>
-            <div class="stream-preview-area">
-              <div class="stream-camera-feed">🎥</div>
+        <!-- Modal body — panels swap instantly -->
+        <div class="modal-body">
 
-              <div class="stream-overlay-top">
-                <div class="stream-seller-badge">
-                  <div class="seller-avatar-sm">DK</div>
-                  <div class="seller-badge-info">
-                    <div class="seller-badge-name">LiveSeller_DKirk</div>
-                    <div class="seller-badge-score">⭐ 99.1% · 8,241 sales · Top Rated</div>
-                  </div>
-                </div>
-                <div style="background:rgba(0,0,0,0.6); backdrop-filter:blur(8px); border-radius:8px; padding:8px 12px; text-align:right;">
-                  <div style="font-family:'JetBrains Mono',monospace; font-size:18px; font-weight:700; color:white;" id="stream-viewers">847</div>
-                  <div style="font-size:9px; color:rgba(255,255,255,0.4); letter-spacing:0.08em;">VIEWERS</div>
-                </div>
+          <!-- PANEL 1: Select items -->
+          <div class="modal-panel active" id="panel1">
+            <p class="body-hint">We pre-selected complementary items from your inventory.</p>
+            <div class="lot-grid">
+              <div class="lot sel"><div class="lot-ck">✓</div><span class="lot-em">🏒</span><div class="lot-nm">Gretzky '87 PSA 7</div><div class="lot-pr">$215 start</div><div class="lot-fl">⚠ 14 days, 0 bids</div></div>
+              <div class="lot sel"><div class="lot-ck">✓</div><span class="lot-em">🏀</span><div class="lot-nm">Jordan '86 Fleer RC</div><div class="lot-pr">$340 start</div><div class="lot-fl">⚠ 9 days, 1 bid</div></div>
+              <div class="lot"><div class="lot-ck">✓</div><span class="lot-em">⚾</span><div class="lot-nm">Mantle Reprint</div><div class="lot-pr">$45 start</div><div class="lot-fl ok">Active · 3 days</div></div>
+              <div class="lot sel"><div class="lot-ck">✓</div><span class="lot-em">🏈</span><div class="lot-nm">Brady 2000 RC</div><div class="lot-pr">$480 start</div><div class="lot-fl">⚠ 21 days, 0 bids</div></div>
+              <div class="lot"><div class="lot-ck">✓</div><span class="lot-em">⚽</span><div class="lot-nm">Messi Rookie '04</div><div class="lot-pr">$195 start</div><div class="lot-fl ok">Active · 6 days</div></div>
+              <div class="lot"><div class="lot-ck">✓</div><span class="lot-em">🎾</span><div class="lot-nm">Ashe '68 Rookie</div><div class="lot-pr">$85 start</div><div class="lot-fl ok">Active · 2 days</div></div>
+            </div>
+          </div>
+
+          <!-- PANEL 2: Schedule -->
+          <div class="modal-panel" id="panel2">
+            <div class="f-lbl">Show title</div>
+            <input class="f-inp" type="text" value="Sports Cards Blowout — Gretzky, Jordan, Brady">
+            <div class="f-lbl">Select a time</div>
+            <div class="time-opts">
+              <div class="time-opt"><div class="to-d">Today</div><div class="to-t">7:00 PM</div></div>
+              <div class="time-opt sel"><div class="to-d">Tomorrow</div><div class="to-t">8:00 PM</div><div class="to-p">Peak window</div></div>
+              <div class="time-opt"><div class="to-d">Saturday</div><div class="to-t">2:00 PM</div><div class="to-p">Peak window</div></div>
+            </div>
+            <input class="f-custom" type="text" placeholder="📅  Custom date &amp; time…">
+          </div>
+
+          <!-- PANEL 3: Notify -->
+          <div class="modal-panel" id="panel3">
+            <div class="tog-row">
+              <div><div class="tog-lbl">Notify past buyers</div><div class="tog-sub">Turn off to skip email notifications</div></div>
+              <div class="tog-sw" onclick="event.stopPropagation();this.classList.toggle('off')"></div>
+            </div>
+            <div class="buyer-ct-row">
+              <div class="bfaces">
+                <div class="bface">👤</div><div class="bface">👤</div><div class="bface">👤</div><div class="bface">👤</div>
               </div>
-
-              <div class="stream-overlay-bot">
-                <div class="current-lot-overlay">
-                  <div class="lot-overlay-emoji">🏒</div>
-                  <div class="lot-overlay-info">
-                    <div class="lot-overlay-name">1987 Topps Gretzky PSA 7</div>
-                    <div class="lot-overlay-bid">Current bid by sportsbidder_92</div>
-                  </div>
-                  <div style="text-align:right;">
-                    <div class="lot-overlay-price" id="current-bid">$247</div>
-                  </div>
-                  <div class="lot-countdown" id="lot-timer">08</div>
-                </div>
+              <div class="buyer-ct-t">142 past buyers will be notified</div>
+            </div>
+            <div class="email-card">
+              <div class="email-hd"><span class="email-lbl">Email preview</span></div>
+              <div class="email-bd">
+                <div class="email-sub">📺 LiveSeller_DKirk is going live tomorrow at 8PM</div>
+                <div class="email-txt"><span class="email-lnk">You've bought from this seller</span> — join their live show for Gretzky, Jordan &amp; Brady cards.<br><strong>Tomorrow · 8:00 PM EST · eBay Live</strong></div>
               </div>
             </div>
           </div>
 
-          <!-- LOT QUEUE -->
-          <div class="hud-queue">
-            <div class="panel-header">
-              <span class="panel-title">Lot Queue</span>
-              <button class="panel-action">+ Add Lot</button>
-            </div>
-            <div class="queue-list">
-              <div class="queue-item active-lot">
-                <div class="queue-pos">▶</div>
-                <div class="queue-emoji">🏒</div>
-                <div class="queue-info">
-                  <div class="queue-name">Gretzky '87 PSA 7</div>
-                  <div class="queue-start">Start: $215</div>
-                </div>
-                <div class="queue-price" id="q-price-1">$247</div>
-              </div>
-              <div class="queue-item">
-                <div class="queue-pos">2</div>
-                <div class="queue-emoji">🏀</div>
-                <div class="queue-info">
-                  <div class="queue-name">Jordan '86 Fleer RC PSA 6</div>
-                  <div class="queue-start">Start: $340</div>
-                </div>
-                <div class="queue-price">$340</div>
-              </div>
-              <div class="queue-item">
-                <div class="queue-pos">3</div>
-                <div class="queue-emoji">🏈</div>
-                <div class="queue-info">
-                  <div class="queue-name">Brady 2000 RC</div>
-                  <div class="queue-start">Start: $480</div>
-                </div>
-                <div class="queue-price">$480</div>
-              </div>
-              <div class="queue-item sold">
-                <div class="queue-pos">✓</div>
-                <div class="queue-emoji">⚾</div>
-                <div class="queue-info">
-                  <div class="queue-name">Mantle Reprint</div>
-                  <div class="queue-start">Sold</div>
-                </div>
-                <div class="queue-price">$61</div>
-              </div>
-              <div class="queue-add">+ Scan or add item to queue</div>
-            </div>
-          </div>
+        </div><!-- /modal-body -->
 
-          <!-- CHAT -->
-          <div class="hud-chat">
-            <div class="panel-header">
-              <span class="panel-title">Live Chat</span>
-              <button class="panel-action">📌 Pin</button>
-            </div>
-            <div class="chat-feed" id="chat-feed">
-              <div class="chat-msg new-viewer">
-                <div class="chat-avatar" style="background:#1565C0; color:white;">JR</div>
-                <div class="chat-bubble">
-                  <div class="chat-username">JRsportscards</div>
-                  <div class="chat-text">Just joined! Big Gretzky fan 🏒</div>
-                </div>
-              </div>
-              <div class="chat-msg bid-msg">
-                <div class="chat-avatar" style="background:#E65100; color:white;">SB</div>
-                <div class="chat-bubble">
-                  <div class="chat-username">sportsbidder_92 🔥</div>
-                  <div class="chat-text">BID $247 on Gretzky!</div>
-                </div>
-              </div>
-              <div class="chat-msg">
-                <div class="chat-avatar" style="background:#6A1B9A; color:white;">CM</div>
-                <div class="chat-bubble">
-                  <div class="chat-username">collector_mike</div>
-                  <div class="chat-text">What's the Jordan graded as?</div>
-                </div>
-              </div>
-              <div class="chat-msg bid-msg">
-                <div class="chat-avatar" style="background:#1B5E20; color:white;">HK</div>
-                <div class="chat-bubble">
-                  <div class="chat-username">hockeyking44 🔥</div>
-                  <div class="chat-text">BID $265 — need this one!</div>
-                </div>
-              </div>
-              <div class="chat-msg">
-                <div class="chat-avatar" style="background:#37474F; color:white;">TP</div>
-                <div class="chat-bubble">
-                  <div class="chat-username">the_prospector</div>
-                  <div class="chat-text">Love the collection! Do you have any Lemieux?</div>
-                </div>
-              </div>
-            </div>
-            <div class="chat-input-row">
-              <input class="chat-input" type="text" placeholder="Reply to chat…">
-              <button class="chat-send">↑</button>
-            </div>
-          </div>
+        <!-- Modal foot — updates via JS -->
+        <div class="modal-foot" id="modal-foot">
+          <button class="btn-ghost" id="btn-back" onclick="event.stopPropagation();goBack()" style="visibility:hidden">Back</button>
+          <button class="btn-primary" id="btn-next" onclick="event.stopPropagation();goNext()">Continue</button>
         </div>
-      </div>
 
-      <!-- BID TOAST -->
-      <div class="bid-toast" id="bid-toast">
-        <div class="toast-icon">🔨</div>
-        <div class="toast-info">
-          <div class="toast-label">New Bid</div>
-          <div class="toast-val" id="toast-val">$265</div>
-          <div class="toast-bidder">by hockeyking44</div>
-        </div>
-      </div>
-    </div>
+      </div><!-- /modal-card -->
+    </div><!-- /modal-backdrop -->
 
-    <!-- ═══════ SCREEN 4: CELEBRATION ═══════ -->
-    <div class="screen" id="s4">
-      <div class="screen-annotation">
-        <div class="annotation-chip">Flow 04 · Post-Show</div>
-        <span class="annotation-text">End-of-show celebration moment + next show prompt. Converts one-time sellers into repeat live sellers.</span>
-        <span class="annotation-rice">Retention Layer</span>
-      </div>
+    <!-- Captions -->
+    <div class="cap-bar show" id="cap0"><span class="cap-n">01</span><span class="cap-d">|</span><span class="cap-t">Slow listing triggers an inline live nudge — no navigation needed</span></div>
+    <div class="cap-bar" id="cap1"><span class="cap-n">02</span><span class="cap-d">|</span><span class="cap-t">Complementary items pre-selected from your inventory</span></div>
+    <div class="cap-bar" id="cap2"><span class="cap-n">03</span><span class="cap-d">|</span><span class="cap-t">Peak windows suggested · Custom date &amp; time available</span></div>
+    <div class="cap-bar" id="cap3"><span class="cap-n">04</span><span class="cap-d">|</span><span class="cap-t">142 past buyers notified automatically · Toggle off anytime</span></div>
 
-      <div id="screen-celebrate">
-        <div class="celebrate-card">
-          <div class="celebrate-top">
-            <div class="confetti-bg"></div>
-            <span class="celebrate-trophy">🏆</span>
-            <div class="celebrate-headline">Show Complete!</div>
-            <div class="celebrate-sub">Your first live show — crushed it.</div>
-          </div>
+  </div><!-- /stage -->
 
-          <div class="celebrate-stats">
-            <div class="celebrate-stat">
-              <div class="cel-stat-val green">$748</div>
-              <div class="cel-stat-lbl">Total GMV</div>
-            </div>
-            <div class="celebrate-stat">
-              <div class="cel-stat-val yellow">3/3</div>
-              <div class="cel-stat-lbl">Items Sold</div>
-            </div>
-            <div class="celebrate-stat">
-              <div class="cel-stat-val">1,204</div>
-              <div class="cel-stat-lbl">Peak Viewers</div>
-            </div>
-          </div>
-
-          <div class="celebrate-body">
-            <div class="followers-gained">
-              <div class="followers-num">+38</div>
-              <div class="followers-info">
-                <div class="followers-title">New followers gained this show</div>
-                <div class="followers-sub">They'll be notified for every future show you schedule</div>
-              </div>
-            </div>
-
-            <div class="next-show-prompt">
-              <div class="next-show-label">📅 Schedule your next show</div>
-              <div class="next-show-suggestion">Sports cards collectors are most active this weekend</div>
-              <div class="next-show-reason">Based on your category and the 38 new followers you just gained</div>
-              <div class="next-dates">
-                <div class="next-date" onclick="pickDate(this)">
-                  Sat<br><strong>2:00 PM</strong>
-                  <span class="peak-tag">Peak</span>
-                </div>
-                <div class="next-date pick" onclick="pickDate(this)">
-                  Sun<br><strong>7:30 PM</strong>
-                  <span class="peak-tag">Peak</span>
-                </div>
-                <div class="next-date" onclick="pickDate(this)">
-                  Tue<br><strong>8:00 PM</strong>
-                </div>
-              </div>
-            </div>
-
-            <div class="celebrate-actions">
-              <button class="btn-sched" onclick="goTo(1)">Schedule Next Show →</button>
-              <button class="btn-dashboard">View Analytics</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-  </div>
-</div>
+  <div class="prog-rail"><div class="prog-fill" id="prog"></div></div>
+</div><!-- /shell -->
 
 <script>
-// ── NAVIGATION ──
-let currentScreen = 1;
-let onboardStep = 1;
+/* ══════════════════════════════════════
+   SCENE / MODAL STATE
+══════════════════════════════════════ */
 
-function goTo(n) {
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  document.getElementById('s' + n).classList.add('active');
-  document.querySelectorAll('.flow-step').forEach((s, i) => {
-    s.classList.remove('active', 'done');
-    if (i + 1 < n) s.classList.add('done');
-    if (i + 1 === n) s.classList.add('active');
-  });
-  currentScreen = n;
+// cur: 0 = nudge (no modal), 1 = select items, 2 = schedule, 3 = notify
+let cur = 0;
 
-  if (n === 3) startHUD();
-  if (n === 4) startCelebration();
-  if (n === 2) { onboardStep = 1; renderOnboardStep(); }
-}
+const MODAL_STEPS = [
+  {
+    stepLbl: 'Step 1 of 3',
+    title:   'Select items to sell live',
+    panel:   'panel1',
+    pips:    ['cur','',''],
+    backVis: false,
+    nextTxt: 'Continue',
+    nextCls: 'btn-primary',
+    cap:     1,
+  },
+  {
+    stepLbl: 'Step 2 of 3',
+    title:   'Schedule your show',
+    panel:   'panel2',
+    pips:    ['done','cur',''],
+    backVis: true,
+    nextTxt: 'Continue',
+    nextCls: 'btn-primary',
+    cap:     2,
+  },
+  {
+    stepLbl: 'Step 3 of 3',
+    title:   'Review & confirm',
+    panel:   'panel3',
+    pips:    ['done','done','cur'],
+    backVis: true,
+    nextTxt: 'Schedule My Show',
+    nextCls: 'btn-primary final',
+    cap:     3,
+  },
+];
 
-// ── LOT SELECTION ──
-function toggleLot(el) {
-  el.classList.toggle('selected');
-}
+function openModal(stepIdx /* 0,1,2 */) {
+  const s = MODAL_STEPS[stepIdx];
 
-// ── SCHEDULE ──
-function pickTime(el) {
-  document.querySelectorAll('.time-slot').forEach(s => s.classList.remove('selected'));
-  el.classList.add('selected');
-}
-
-function pickDate(el) {
-  document.querySelectorAll('.next-date').forEach(d => d.classList.remove('pick'));
-  el.classList.add('pick');
-}
-
-// ── ONBOARD STEPS ──
-function renderOnboardStep() {
-  const eyebrows = ['Step 1 of 3 · Select Your Lots', 'Step 2 of 3 · Set Your Schedule', 'Step 3 of 3 · Notify Your Buyers'];
-  const titles = ['Pick items to sell live.\nWe pre-selected your best fits. ✓', 'When do you want to go live?\nWe found your buyers\' peak windows.', 'We\'ll notify 142 past buyers\nautomatically. Review & confirm.'];
-  const nextLabels = ['Choose Schedule →', 'Notify Buyers →', '🎥 Schedule My Show'];
-
-  document.getElementById('step-eyebrow').textContent = eyebrows[onboardStep - 1];
-  document.getElementById('step-title').innerHTML = titles[onboardStep - 1].replace('\n', '<br>');
-  document.getElementById('next-btn').textContent = nextLabels[onboardStep - 1];
-  document.getElementById('next-btn').className = 'btn-next' + (onboardStep === 3 ? ' btn-launch' : '');
-  document.getElementById('back-btn').style.visibility = onboardStep > 1 ? 'visible' : 'hidden';
-
-  ['onboard-step-1','onboard-step-2','onboard-step-3'].forEach((id, i) => {
-    document.getElementById(id).style.display = i + 1 === onboardStep ? 'block' : 'none';
+  // Update pips
+  ['pip0','pip1','pip2'].forEach((id, i) => {
+    const el = document.getElementById(id);
+    el.className = 'pip ' + (s.pips[i] || '');
   });
 
-  ['pip1','pip2','pip3'].forEach((id, i) => {
-    const pip = document.getElementById(id);
-    pip.className = 'onboard-step-pip';
-    if (i + 1 < onboardStep) pip.classList.add('done');
-    if (i + 1 === onboardStep) pip.classList.add('active');
-  });
+  // Update text
+  document.getElementById('step-lbl').textContent = s.stepLbl;
+  document.getElementById('modal-title').textContent = s.title;
+
+  // Update panels
+  document.querySelectorAll('.modal-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById(s.panel).classList.add('active');
+
+  // Update footer
+  const back = document.getElementById('btn-back');
+  back.style.visibility = s.backVis ? 'visible' : 'hidden';
+  const next = document.getElementById('btn-next');
+  next.textContent = s.nextTxt;
+  next.className = s.nextCls;
+
+  // Update captions
+  document.querySelectorAll('.cap-bar').forEach(c => c.classList.remove('show'));
+  document.getElementById('cap' + s.cap).classList.add('show');
+
+  // Open backdrop
+  document.getElementById('modal-backdrop').classList.add('open');
+
+  // Update step track
+  setSteps(stepIdx + 1);
+  cur = stepIdx + 1;
 }
 
-function onboardNext() {
-  if (onboardStep < 3) { onboardStep++; renderOnboardStep(); }
-  else goTo(3);
+function closeModal() {
+  document.getElementById('modal-backdrop').classList.remove('open');
+  document.querySelectorAll('.cap-bar').forEach(c => c.classList.remove('show'));
+  document.getElementById('cap0').classList.add('show');
+  setSteps(0);
+  cur = 0;
 }
 
-function onboardBack() {
-  if (onboardStep > 1) { onboardStep--; renderOnboardStep(); }
+function goNext() {
+  const modalStep = cur - 1; // cur 1→step 0, cur 2→step 1, cur 3→step 2
+  if (modalStep < 2) {
+    openModal(modalStep + 1);
+  }
+  // Step 3 (notify) — "Schedule My Show" — nothing more to show
 }
 
-// ── WAR ROOM HUD ──
-let hudInterval, chatInterval, bidInterval, timerInterval, lotInterval;
-let bidAmount = 265;
-let gmvAmount = 61;
-let viewerCount = 847;
-let lotSeconds = 8;
-let hudSeconds = 24 * 60 + 17;
-let toastQueued = false;
-
-function startHUD() {
-  clearAll();
-
-  // Main timer
-  timerInterval = setInterval(() => {
-    hudSeconds++;
-    const m = Math.floor(hudSeconds / 60);
-    const s = hudSeconds % 60;
-    document.getElementById('hud-timer').textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
-  }, 1000);
-
-  // Lot countdown
-  lotInterval = setInterval(() => {
-    lotSeconds = lotSeconds <= 1 ? 10 : lotSeconds - 1;
-    document.getElementById('lot-timer').textContent = String(lotSeconds).padStart(2,'0');
-  }, 1000);
-
-  // Bid engine
-  bidInterval = setInterval(() => {
-    bidAmount += Math.floor(Math.random() * 15) + 5;
-    gmvAmount += Math.floor(Math.random() * 20) + 10;
-    viewerCount += Math.floor(Math.random() * 6) - 2;
-
-    const bidEl = document.getElementById('current-bid');
-    const qEl = document.getElementById('q-price-1');
-    const gmvEl = document.getElementById('hud-gmv');
-    const vcEl = document.getElementById('viewer-count');
-    const svEl = document.getElementById('stream-viewers');
-
-    if (bidEl) bidEl.textContent = '$' + bidAmount;
-    if (qEl) qEl.textContent = '$' + bidAmount;
-    if (gmvEl) gmvEl.textContent = '$' + gmvAmount;
-    if (vcEl) vcEl.textContent = viewerCount;
-    if (svEl) svEl.textContent = viewerCount;
-
-    // Toast
-    document.getElementById('toast-val').textContent = '$' + bidAmount;
-    const toast = document.getElementById('bid-toast');
-    toast.classList.add('show');
-    setTimeout(() => toast.classList.remove('show'), 2500);
-  }, 4000);
-
-  // Chat messages
-  const messages = [
-    { cls: 'bid-msg', avatar: 'SB', bg: '#E65100', name: 'sportsbidder_92 🔥', text: 'Going higher on this one!' },
-    { cls: '', avatar: 'PW', bg: '#1A237E', name: 'puckworld', text: 'PSA 7 is a solid grade for this era' },
-    { cls: 'new-viewer', avatar: 'NK', bg: '#004D40', name: 'newkid_collecting', text: 'Just started watching — amazing cards!' },
-    { cls: 'bid-msg', avatar: 'HK', bg: '#1B5E20', name: 'hockeyking44 🔥', text: 'I need this Gretzky 🏒' },
-    { cls: '', avatar: 'VC', bg: '#4A148C', name: 'vintage_collector', text: 'Do you ship internationally?' },
-    { cls: '', avatar: 'BH', bg: '#BF360C', name: 'bigheadbb', text: 'Love seeing the Jordan up next!' },
-  ];
-
-  let mIdx = 0;
-  chatInterval = setInterval(() => {
-    const m = messages[mIdx % messages.length];
-    const feed = document.getElementById('chat-feed');
-    if (!feed) return;
-    const div = document.createElement('div');
-    div.className = 'chat-msg ' + m.cls;
-    div.innerHTML = `
-      <div class="chat-avatar" style="background:${m.bg}; color:white;">${m.avatar}</div>
-      <div class="chat-bubble">
-        <div class="chat-username">${m.name}</div>
-        <div class="chat-text">${m.text}</div>
-      </div>`;
-    feed.appendChild(div);
-    feed.scrollTop = feed.scrollHeight;
-    mIdx++;
-  }, 3000);
+function goBack() {
+  const modalStep = cur - 1;
+  if (modalStep > 0) {
+    openModal(modalStep - 1);
+  } else {
+    closeModal();
+  }
 }
 
-function clearAll() {
-  clearInterval(hudInterval);
-  clearInterval(chatInterval);
-  clearInterval(bidInterval);
-  clearInterval(timerInterval);
-  clearInterval(lotInterval);
+function handleNudgeCta(e) {
+  e.stopPropagation();
+  // Pause the auto-advance while showing modal
+  cancelTimers();
+  paused = true;
+  document.getElementById('pbadge').classList.remove('show'); // hide "paused" — modal IS the next step
+  openModal(0);
 }
 
-// ── CELEBRATION ANIMATION ──
-function startCelebration() {
-  clearAll();
+function handleBackdropClick(e) {
+  // Clicking backdrop outside modal dismisses it
+  if (e.target === document.getElementById('modal-backdrop')) {
+    closeModal();
+    // Resume timer from current position
+    paused = false;
+    t0 = performance.now();
+    startLoop();
+    scheduleNext();
+  }
 }
 
-// Init
-renderOnboardStep();
+/* ══════════════════════════════════════
+   STEP TRACK
+══════════════════════════════════════ */
+function setSteps(idx) {
+  for (let i = 0; i < 4; i++) {
+    const el = document.getElementById('step' + i);
+    el.classList.remove('active','done');
+    if (i === idx)    el.classList.add('active');
+    else if (i < idx) el.classList.add('done');
+  }
+}
+
+/* ══════════════════════════════════════
+   AUTO-ADVANCE TIMER
+   Scene 0 (nudge) for 6s, then auto-opens modal step 1,
+   then advances through modal steps every 6s
+══════════════════════════════════════ */
+const SCENE_DUR = 6000;
+const N = 4;
+const TOTAL = N * SCENE_DUR;
+
+let paused  = false;
+let elapsed = 0;
+let t0      = null;
+let rafId   = null;
+let timerId = null;
+
+function msNow() { return paused ? elapsed : elapsed + (performance.now() - t0); }
+
+function cancelTimers() {
+  if (rafId)   { cancelAnimationFrame(rafId); rafId = null; }
+  if (timerId) { clearTimeout(timerId); timerId = null; }
+}
+
+function startLoop() {
+  function frame() {
+    if (paused) return;
+    const e = msNow();
+    const el = document.getElementById('prog');
+    if (el) el.style.width = Math.min((e / TOTAL) * 100, 100) + '%';
+    if (e < TOTAL) rafId = requestAnimationFrame(frame);
+  }
+  rafId = requestAnimationFrame(frame);
+}
+
+// Auto-advance through all 4 logical steps
+function scheduleNext() {
+  const e = msNow();
+  const nextIdx = Math.floor(e / SCENE_DUR) + 1;
+  if (nextIdx >= N) return;
+  const ms = nextIdx * SCENE_DUR - e;
+
+  timerId = setTimeout(() => {
+    if (paused) return;
+    // nextIdx: 1 = open modal step 0, 2 = modal step 1, 3 = modal step 2
+    openModal(nextIdx - 1);
+    scheduleNext();
+  }, ms);
+}
+
+/* ══════════════════════════════════════
+   PAUSE / RESUME (stage click)
+══════════════════════════════════════ */
+function handleStageClick() {
+  if (paused) {
+    paused = false;
+    t0 = performance.now();
+    document.getElementById('pbadge').classList.remove('show');
+    startLoop();
+    scheduleNext();
+  } else {
+    elapsed = msNow();
+    paused = true;
+    cancelTimers();
+    document.getElementById('pbadge').classList.add('show');
+  }
+}
+
+/* ══════════════════════════════════════
+   JUMP TO STEP (top nav)
+══════════════════════════════════════ */
+function jumpTo(idx) {
+  cancelTimers();
+  paused = false;
+  document.getElementById('pbadge').classList.remove('show');
+  elapsed = idx * SCENE_DUR;
+  t0 = performance.now();
+
+  if (idx === 0) {
+    closeModal();
+  } else {
+    openModal(idx - 1);
+  }
+
+  startLoop();
+  scheduleNext();
+}
+
+function doReplay(e) {
+  e.stopPropagation();
+  jumpTo(0);
+}
+
+/* ══════════════════════════════════════
+   INIT
+══════════════════════════════════════ */
+setSteps(0);
+document.getElementById('cap0').classList.add('show');
+elapsed = 0;
+t0 = performance.now();
+startLoop();
+scheduleNext();
 </script>
 </body>
 </html>
